@@ -68,6 +68,11 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); }
 .who .note { color: var(--muted); }
 .contact .actions { display: flex; flex-direction: column; gap: 6px; }
 
+/* An edit that was replaced by one from another device. */
+.replaced { border-color: var(--accent); font-size: .87rem; overflow-wrap: anywhere; }
+.replaced p, .replaced ul { margin: 0 0 8px; }
+.replaced ul { padding-left: 18px; }
+
 .form { display: flex; flex-direction: column; gap: 8px; }
 .form-actions { display: flex; gap: 8px; }
 .editor { margin-bottom: 8px; }

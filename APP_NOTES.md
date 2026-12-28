@@ -15,6 +15,7 @@ What is specific to this app. The rules that all our forks share are in
 | `app.js`, `index.html`, `style.css` | The page, close to upstream, and the connection. |
 | `src/storage.js` | The remoteStorage.js data module, `/contacts/items/<id>`. |
 | `src/book.js` | One list out of that module and the address books of a Solid Pod. A contact is saved where it came from. |
+| `src/replaced.js` | Remembers an edit that rs.js replaced with one from another device (a `conflict` event), and the notice that offers it back. Calendar has the same file. |
 | `src/vcard.js`, `src/link.js` | Reading .vcf files, and which WebIDs become a link. |
 | `atomic/contacts-<version>.js` | The version for an Atomic drive: one module that exports `view()`, with no build step. |
 

@@ -9,6 +9,7 @@ import RemoteStorage from 'remotestoragejs'
 import Widget from 'remotestorage-widget'
 import { contactBook } from './src/book.js'
 import { contactsModule } from './src/storage.js'
+import { replacedNotices } from './src/replaced.js'
 import { parseVcf } from './src/vcard.js'
 import { webLink } from './src/link.js'
 
@@ -192,16 +193,34 @@ async function render() {
   const search = head.querySelector('.search')
   search.oninput = () => { FILTER = search.value; paintList() }
 
+  const notices = document.createElement('div')
+  notices.className = 'notices'
+  notices.setAttribute('role', 'alert')
   const list = document.createElement('div')
   list.className = 'list'
-  appEl.appendChild(list)
+  appEl.append(notices, list)
+  paintNotices()
   paintList()
+}
+
+/** Tells which edits were replaced by those of another device, and offers them back. */
+function paintNotices() {
+  const { replaced } = remoteStorage.contacts
+  appEl.querySelector('.notices').replaceChildren(...replacedNotices(replaced.list(), {
+    nameOf: (contact) => contact.fn || contact.emails?.[0] || contact.tels?.[0] || 'A contact',
+    async restore(path) {
+      try { await replaced.restore(path) } catch (err) { toast(String(err.message || err)) }
+      await refresh()
+    },
+    forget(path) { replaced.forget(path); paintNotices() }
+  }))
 }
 
 /** Shows changes from elsewhere, but not in the middle of an edit: `render` follows that. */
 async function refresh() {
   if (!appEl.querySelector('.list')) return
   CONTACTS = await book.list()
+  paintNotices()
   if (appEl.querySelector('.list .editor')) return
   paintList()
 }
@@ -245,6 +264,7 @@ remoteStorage.on('connected', openPod)
 remoteStorage.on('disconnected', () => {
   opened++
   podNote = ''
+  remoteStorage.contacts.replaced.clear()
   book.open(undefined)
 })
 // Also after disconnecting. By then rs.js still has to start its own part.
