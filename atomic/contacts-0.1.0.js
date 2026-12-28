@@ -277,19 +277,27 @@ export async function view({root, store}) {
     draw();
   }
 
-  /** Runs one change at a time, and says what came of it. */
+  /**
+   * Runs one change at a time. It says what came of it last, when the app
+   * takes input again.
+   */
   async function run(change) {
     if (main.inert) return;
     main.inert = true;
     status.textContent = '';
+    let message;
     try {
-      status.textContent = await change() ?? '';
+      message = await change();
     } catch (error) {
-      status.textContent = error.message;
-    } finally {
-      await refresh().catch(error => { status.textContent = error.message; });
-      main.inert = false;
+      message = error.message;
     }
+    try {
+      await refresh();
+    } catch (error) {
+      message = error.message;
+    }
+    main.inert = false;
+    status.textContent = message ?? '';
   }
 
   add.onclick = () => open({});
