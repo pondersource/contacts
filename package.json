@@ -1,7 +1,18 @@
 {
+  "name": "contacts",
   "private": true,
+  "description": "An address book in your own storage",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
+    "build": "node build.mjs",
     "test": "node --test"
+  },
+  "dependencies": {
+    "remotestorage-widget": "file:vendor/remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz",
+    "remotestoragejs": "file:vendor/remotestoragejs-2.0.0-beta.10-pondersource.10-atomic.1.tgz"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
   }
 }

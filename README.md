@@ -1,46 +1,69 @@
-# contacts
+# Contacts
 
-A minimal **contacts app** for a Solid pod. Stores contacts as vCard JSON-LD
-under `<pod>/public/contacts/` (one resource per person).
+A small address book. Your contacts are in your own storage, or in your browser
+until you connect one.
 
-- **List / search** the contacts on your pod.
-- **Add / edit / remove** a contact (name, emails, phones, note).
-- **Import from phone** — uses the browser's [Contact Picker API]
-  (`navigator.contacts.select`) where available (Chrome / Samsung Internet on
-  Android). You pick which contacts to bring in; nothing is read without your
-  tap.
+This is a [Ponder Source](https://github.com/pondersource) fork of
+[solid-apps/contacts](https://github.com/solid-apps/contacts), an app for Solid
+pods.
+
+- **List / search** your contacts.
+- **Add / edit / remove** a contact (name, emails, phones, WebID, note).
+- **Import from phone** — uses the browser's
+  [Contact Picker API](https://developer.mozilla.org/en-US/docs/Web/API/Contact_Picker_API)
+  where available (Chrome / Samsung Internet on Android). You pick which
+  contacts to bring in; nothing is read without your tap.
 - **Import .vcf** — load one or more vCard files; works in any browser.
 
-Reads and writes use `window.xlogin.authFetch`, so sign in with the login pill
-(bottom-right) first.
+## Where your contacts are
+
+In your browser, until you connect a storage: remoteStorage, Nextcloud, Solid,
+Dropbox, Google Drive, OneDrive, Linked Web Storage, NextGraph or Atomic. Then
+they are on your other devices as well. They are always private: the app never
+puts them in a public folder.
+
+**On Solid** the app shows, changes and adds to the address books in your Pod.
+Those are the ones that SolidOS uses, so other apps can use the same contacts. If
+you have no private address book yet, the app makes one in `contacts/`. Fields it
+does not show, such as a photo or whether a number is for work, are kept.
+
+Contacts from before you connected your Pod stay in the app's own format. You see
+and change them in the same list, but SolidOS does not show them. Changes to the
+address books need a connection, and changes by another app show after a reload.
+
+After you disconnect, this browser no longer shows the contacts. They are still
+in your storage.
 
 ## Data model
 
-Each contact is a JSON-LD resource using the [vCard ontology]
-(`http://www.w3.org/2006/vcard/ns#`):
+Outside the address books of a Pod, each contact is a JSON document at
+`/contacts/items/<random id>`:
 
 ```json
 {
-  "@context": { "vcard": "http://www.w3.org/2006/vcard/ns#" },
-  "@type": "vcard:Individual",
-  "vcard:fn": "Ada Lovelace",
-  "vcard:hasEmail": ["ada@example.org"],
-  "vcard:hasTelephone": ["+44 20 7946 0000"]
+  "fn": "Ada Lovelace",
+  "emails": ["ada@example.org"],
+  "tels": ["+44 20 7946 0000"],
+  "webid": "https://ada.example/profile/card#me",
+  "note": ""
 }
 ```
 
-## Notes
+In a Pod a contact is vCard data in Turtle, as SolidOS writes it.
 
-- Contacts are stored under `/public/contacts/`. On a **local-only** pod (e.g.
-  the Android app) that is private to the device. If you expose your pod over a
-  tunnel, lock this container down with an ACL — see the issue tracker for a
-  follow-up to move it to a non-public, owner-only container by default.
-- All URLs are resolved relative to this page, so it works whether the pod is at
-  an origin root or behind a path.
-- The Contact Picker API is a manual picker, not a background sync. A native
-  bulk-sync bridge (read the whole address book at once) is tracked separately
-  for the Android host app.
+## In Atomic
+
+`atomic/` has the version that runs as an app in an
+[Atomic](https://atomic.place) drive. Each contact is a row in a table.
+
+## Differences from upstream
+
+- The original keeps contacts in `public/contacts/` of the Pod that serves the
+  app. This fork does not read or move those.
+- The "Message" button is gone. It opened another app on the same Pod server.
+- Logging in goes through remoteStorage.js instead of xlogin.
 
 ## License
 
-AGPL-3.0-only.
+[AGPL-3.0-only](./LICENSE). See [REDISTRIBUTION.md](REDISTRIBUTION.md) for the
+parts by others.
