@@ -93,6 +93,31 @@ test('a change from another app appears, but does not disturb an edit', async ({
   await expect.poll(() => names(storage)).toEqual(['Ada King', 'Grace Hopper']);
 });
 
+test('an edit that another device replaced is shown and can be taken back', async ({ page, storage }) => {
+  await storage.write(adaPath, ada);
+  await page.goto('/');
+  await expect(card(page, 'Ada')).toBeVisible();
+  storage.offline = true;
+  await button(page, 'Edit').click();
+  await page.getByPlaceholder('Phones').fill('+44 99');
+  await button(page, 'Save').click();
+  await expect(card(page, 'Ada')).toContainText('+44 99');
+  await storage.write(adaPath, { ...ada, note: 'Written elsewhere' });
+  storage.offline = false;
+  await storage.notify();
+
+  const notice = page.getByRole('alert');
+  await expect(notice).toContainText('“Ada Lovelace” was changed on another device too. That version replaced yours.');
+  await expect(notice.getByRole('listitem')).toHaveText(['Phones: +44 20. Yours: +44 99', 'Note: Written elsewhere. Yours: empty']);
+  await expect(card(page, 'Ada')).toContainText('+44 20');
+  // It is not lost when the page closes.
+  await page.reload();
+  await button(page, 'Use my version').click();
+  await expect(notice).toBeEmpty();
+  await expect(card(page, 'Ada')).toContainText('+44 99');
+  await expect.poll(() => storage.json(adaPath)).toMatchObject({ tels: ['+44 99'], note: '' });
+});
+
 test('people from a .vcf file are saved, and can be searched', async ({ page, storage }) => {
   await page.goto('/');
   const text = [
