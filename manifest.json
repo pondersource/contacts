@@ -1,7 +1,7 @@
 {
-  "name": "contacts — your Solid pod",
-  "short_name": "contacts",
-  "description": "Manage the contacts stored on your Solid pod.",
+  "name": "Contacts",
+  "short_name": "Contacts",
+  "description": "An address book in your own storage.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
